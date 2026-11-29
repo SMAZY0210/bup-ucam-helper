@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BUP UCAM Helper
 // @namespace    https://github.com/SMAZY0210/bup-ucam-helper
-// @version      6.2
+// @version      6.3
 // @description  Adds in-course mark calculator, grade predictor, attendance score /10 and expected-mark inputs to the BUP UCAM portal.
 // @author       SMAZY0210
 // @homepageURL  https://github.com/SMAZY0210/bup-ucam-helper
@@ -275,6 +275,7 @@ const GS = [
     {g:"D",  min:40, max:44,  gpa:2.00, d:"Pass"},
     {g:"F",  min:0,  max:39,  gpa:0,    d:"Fail"},
 ];
+function gid(g) { return g.replace(/\+/g,"plus").replace(/-/g,"minus"); }
 function gradeFor(t) { return GS.find(g => t >= g.min) || GS[GS.length-1]; }
 function gradePill(gr) {
     const cls = gr.min>=75?"bup-g-hi":gr.min>=60?"bup-g-mid":gr.min>=40?"bup-g-lo":"bup-g-flo";
@@ -525,13 +526,13 @@ function injectGradeSection(inc) {
         let cell;
         if (r.status==="ok")   cell = `<span class="bup-chip bup-chip-ok">✓ Secured</span>`;
         else if (r.status==="no") cell = `<span class="bup-chip bup-chip-no">✗ Not achievable</span>`;
-        else cell = `<span class="bup-badge bup-b-need" id="bup-gr-${r.g.replace(/\W/g,"_")}">${f(r.req)}</span>`;
+        else cell = `<span class="bup-badge bup-b-need" id="bup-gr-${gid(r.g)}">${f(r.req)}</span>`;
         return `<tr class="${r.g===worstG.g?"bup-highlight-row":""}">
             <td>${gradePill(r)}</td>
             <td class="left">${r.min}–${r.max}</td>
             <td>${r.gpa.toFixed(2)}</td>
             <td class="left" style="color:#7f8c8d">${r.d}</td>
-            <td id="bup-gr-cell-${r.g.replace(/\W/g,"_")}">${cell}</td>
+            <td id="bup-gr-cell-${gid(r.g)}">${cell}</td>
         </tr>`;
     }).join("");
 
@@ -631,7 +632,7 @@ function liveUpdate() {
 
     // grade rows
     reqs.forEach(r => {
-        const cellEl = document.getElementById(`bup-gr-cell-${r.g.replace(/\W/g,"_")}`);
+        const cellEl = document.getElementById(`bup-gr-cell-${gid(r.g)}`);
         if (!cellEl) return;
         if (r.status==="ok")   cellEl.innerHTML=`<span class="bup-chip bup-chip-ok">✓ Secured</span>`;
         else if (r.status==="no") cellEl.innerHTML=`<span class="bup-chip bup-chip-no">✗ Not achievable</span>`;
