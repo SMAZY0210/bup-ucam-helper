@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BUP UCAM Helper
 // @namespace    https://github.com/SMAZY0210/bup-ucam-helper
-// @version      6.3
+// @version      6.4
 // @description  Adds in-course mark calculator, grade predictor, attendance score /10 and expected-mark inputs to the BUP UCAM portal.
 // @author       SMAZY0210
 // @homepageURL  https://github.com/SMAZY0210/bup-ucam-helper
@@ -19,7 +19,7 @@
 (function () {
     "use strict";
     var __bupCss = `/* ═══════════════════════════════════════════════
-   BUP UCAM Helper — injected styles
+   BUP UCAM Helper: injected styles
    Works on the DEFAULT page UI with no overlay.
 ═══════════════════════════════════════════════ */
 
@@ -217,7 +217,7 @@
     text-align: center;
 }
 
-/* Score colours — explicit bg+fg, never inherits */
+/* Score colours: explicit bg+fg, never inherits */
 .bup-hi-score  { background: rgba(39,174,96,0.12);  color: #27ae60; }
 .bup-mid-score { background: rgba(243,158,11,0.12); color: #d97706; }
 .bup-lo-score  { background: rgba(220,38,38,0.10);  color: #dc2626; }
@@ -239,7 +239,7 @@
     (document.head || document.documentElement).appendChild(__s);
 })();
 
-/* BUP UCAM Helper v5 — default UI, mark calculator only */
+/* BUP UCAM Helper v5: default UI, mark calculator only */
 (function () {
 "use strict";
 
@@ -473,7 +473,7 @@ function buildComputedRows(inc) {
             const note = b.rawMax !== b.tgt ? `(×${(b.tgt/b.rawMax).toFixed(3).replace(/\.?0+$/,"")} → /${b.tgt})` : `(out of ${b.tgt})`;
             const gotHtml = b.conv !== null
                 ? `<span class="bup-badge ${b.isExp?"bup-b-exp":"bup-b-got"}" data-bup-lab="${b.key}">${f(b.conv)}${b.isExp?"<span style='font-size:9px;opacity:.7;margin-left:2px'>exp</span>":""}</span>`
-                : `<span class="bup-badge bup-b-pend" data-bup-lab="${b.key}">—</span>`;
+                : `<span class="bup-badge bup-b-pend" data-bup-lab="${b.key}">-</span>`;
             rows.push(makeRow(b.label, b.tgt, gotHtml, note));
         });
     } else {
@@ -481,13 +481,13 @@ function buildComputedRows(inc) {
             const note = `(best 3 of ${inc.cts.length} → /10)`;
             const gotHtml = inc.ctS !== null
                 ? `<span class="bup-badge bup-b-got" id="bup-ct-val">${f(inc.ctS)}</span>`
-                : `<span class="bup-badge bup-b-pend" id="bup-ct-val">—</span>`;
+                : `<span class="bup-badge bup-b-pend" id="bup-ct-val">-</span>`;
             rows.push(makeRow("Class Test Average", inc.ctM, gotHtml, note));
         }
         if (inc.mid) {
             const gotHtml = inc.midS !== null
                 ? `<span class="bup-badge bup-b-got" id="bup-mid-val">${f(inc.midS)}</span>`
-                : `<span class="bup-badge bup-b-pend" id="bup-mid-val">—</span>`;
+                : `<span class="bup-badge bup-b-pend" id="bup-mid-val">-</span>`;
             rows.push(makeRow("Mid Term", inc.midM, gotHtml, "(scaled → /20)"));
         }
     }
@@ -519,7 +519,7 @@ function injectGradeSection(inc) {
     const finalLbl = inc.isLab ? "Lab Final / Project (out of 40)" : "Final Exam needed (out of 100)";
     const provBanner = inc.prov ? `
         <div class="bup-prov-alert">
-            ⚠ <div>Provisional — awaiting: ${inc.missing.join(", ")}.<br>Enter expected marks above to simulate.</div>
+            ⚠ <div>Provisional, awaiting: ${inc.missing.join(", ")}.<br>Enter expected marks above to simulate.</div>
         </div>` : "";
 
     const gradeRows = reqs.map(r => {
@@ -529,7 +529,7 @@ function injectGradeSection(inc) {
         else cell = `<span class="bup-badge bup-b-need" id="bup-gr-${gid(r.g)}">${f(r.req)}</span>`;
         return `<tr class="${r.g===worstG.g?"bup-highlight-row":""}">
             <td>${gradePill(r)}</td>
-            <td class="left">${r.min}–${r.max}</td>
+            <td class="left">${r.min}-${r.max}</td>
             <td>${r.gpa.toFixed(2)}</td>
             <td class="left" style="color:#7f8c8d">${r.d}</td>
             <td id="bup-gr-cell-${gid(r.g)}">${cell}</td>
@@ -576,7 +576,7 @@ function injectGradeSection(inc) {
             ${inc.isLab
                 ? "Lab In-Course = Quiz(20) + Home Assignment(10) + Class Performance(10) + Viva(10) + Attendance(10) = 60. Lab Final / Project = 40."
                 : "Theory In-Course (/50) + Final Exam × 0.5 = 100 overall."}
-            &nbsp;BUP UCAM Helper — verify with your teacher's official scheme.
+            &nbsp;BUP UCAM Helper. Verify with your teacher's official scheme.
         </div>`;
 
     // Insert after the details data-section div
@@ -584,7 +584,7 @@ function injectGradeSection(inc) {
     if (detailsSection && detailsSection.parentElement) {
         detailsSection.parentElement.insertBefore(section, detailsSection.nextSibling);
     } else {
-        // fallback — append to UpdatePanel2
+        // fallback: append to UpdatePanel2
         const up2 = document.getElementById("ctl00_MainContainer_UpdatePanel2");
         if (up2) up2.appendChild(section);
     }
@@ -621,13 +621,13 @@ function liveUpdate() {
             el.className = `bup-badge ${b.conv!==null?(b.isExp?"bup-b-exp":"bup-b-got"):"bup-b-pend"}`;
             el.innerHTML = b.conv!==null
                 ? f(b.conv)+(b.isExp?`<span style="font-size:9px;opacity:.7;margin-left:2px">exp</span>`:"")
-                : "—";
+                : "-";
         });
     } else {
         const ctEl = document.getElementById("bup-ct-val");
-        if (ctEl) { ctEl.className=`bup-badge ${inc.ctS!==null?"bup-b-got":"bup-b-pend"}`; ctEl.textContent=inc.ctS!==null?f(inc.ctS):"—"; }
+        if (ctEl) { ctEl.className=`bup-badge ${inc.ctS!==null?"bup-b-got":"bup-b-pend"}`; ctEl.textContent=inc.ctS!==null?f(inc.ctS):"-"; }
         const midEl= document.getElementById("bup-mid-val");
-        if (midEl){ midEl.className=`bup-badge ${inc.midS!==null?"bup-b-got":"bup-b-pend"}`; midEl.textContent=inc.midS!==null?f(inc.midS):"—"; }
+        if (midEl){ midEl.className=`bup-badge ${inc.midS!==null?"bup-b-got":"bup-b-pend"}`; midEl.textContent=inc.midS!==null?f(inc.midS):"-"; }
     }
 
     // grade rows
@@ -647,7 +647,7 @@ function injectAttendance() {
     const tbl = document.getElementById("ctl00_MainContainer_gvClassAttendanceSummary");
     if (!tbl || tbl.dataset.bupAtt) return;
 
-    // Find header row — the one that contains <th> elements
+    // Find header row (the one that contains <th> elements)
     const headerRow = tbl.querySelector("tr:has(th)") || tbl.querySelector("tr");
     if (!headerRow) return;
     const ths = Array.from(headerRow.querySelectorAll("th"));
@@ -702,7 +702,7 @@ function injectAttendance() {
             const scCls = pct >= 75 ? "bup-hi-score" : pct >= 60 ? "bup-mid-score" : "bup-lo-score";
             newScTd.innerHTML = `<span class="bup-att-score-badge ${scCls}">${score.toFixed(2)}</span>`;
         } else {
-            newScTd.innerHTML = `<span style="color:#95a5a6;font-size:12px">—</span>`;
+            newScTd.innerHTML = `<span style="color:#95a5a6;font-size:12px">-</span>`;
         }
 
         // Insert BEFORE the Action cell (last td in this row)
